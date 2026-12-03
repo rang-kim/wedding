@@ -75,6 +75,7 @@ const family = [C.groom, C.bride];
     --page: #f2f1ef;
     --paper: #ffffff;
     --tint: #ecebe8;
+    --soft: #faf9f7;
     --focus: #3d5847;
     --fill: #fff0b3;
 
@@ -140,28 +141,19 @@ const family = [C.groom, C.bride];
   }
 
   /* 표지 */
-  .cover-photo { height: min(80svh, 680px); }
-  .cover-photo img { object-position: 50% 65%; }
-  /* 글씨가 들어간 표지 사진은 자르지 않고 통째로 보여 준다 */
-  .cover-photo.full { height: auto; }
-  .cover-photo.full img { height: auto; aspect-ratio: 2 / 3; object-fit: contain; }
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  .cover-text { padding: 40px var(--side) 0; text-align: center; }
+  .cover-photo { aspect-ratio: 2 / 3; }
+  /* 표지 아래 이름·인사말·두 사람은 옅은 바탕 한 덩어리 */
+  .cover-text, .greeting, .family { background: var(--soft); }
+  .cover-text { padding: 80px var(--side) 0; text-align: center; }
   .cover-names {
     font: 400 28px/1.4 var(--serif);
     letter-spacing: .02em;
   }
   .cover-names .and { color: var(--sub); margin: 0 .3em; }
-  .cover-line {
-    margin-top: 12px;
-    font-size: 15px;
-    color: var(--sub);
-    text-wrap: balance;
-  }
 
   /* 인사말 */
   .greeting {
-    padding: 72px var(--side) 0;
+    padding: 28px var(--side) 0;
     text-align: center;
     font: 400 16px/2 var(--serif);
     text-wrap: balance;
@@ -170,7 +162,7 @@ const family = [C.groom, C.bride];
 
   /* 두 사람: 부모님 성함 | 의 아들·딸 | 이름 — 세 칸을 줄마다 같은 자리에 맞춘다 */
   .family {
-    padding: 48px var(--side) 0;
+    padding: 48px var(--side) 72px;
     display: grid;
     grid-template-columns: auto auto auto;
     justify-content: center;
@@ -190,7 +182,7 @@ const family = [C.groom, C.bride];
   .block-title {
     margin-bottom: var(--gap-title);
     text-align: center;
-    font: 400 22px/1.4 var(--serif);
+    font: 400 28px/1.4 var(--serif);
   }
 
   .block-lead {
@@ -209,20 +201,34 @@ const family = [C.groom, C.bride];
   .scene .one img { object-position: 50% 25%; }
   .scene .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
   .scene .three .ph { aspect-ratio: 3 / 4; }
+  /* 폴라로이드 4장: 2×2 */
+  .scene .polaroids {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 170px));
+    justify-content: center;
+    gap: 20px;
+  }
+  .polaroid {
+    position: relative;
+    aspect-ratio: 170 / 198.73;
+    padding: 4.7%;
+    background: linear-gradient(145deg, #fff, #e9e9e9);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+  }
+  .polaroid .ph { aspect-ratio: 1; }
+  .polaroid .label { position: absolute; right: 8.8%; bottom: 6.6%; width: 22.4%; height: auto; }
+  .scene h3 {
+    font: 400 22px/1.5 var(--serif);
+    text-wrap: balance;
+  }
+  .scene > .ph + h3 { margin-top: var(--gap-photo); }
+  .scene > .polaroids + h3 { margin-top: 64px; }
   .scene .when {
-    margin-top: var(--gap-photo);
-    font-size: 13px;
+    margin-top: 4px;
+    font-size: 14px;
     color: var(--sub);
     letter-spacing: .03em;
     font-variant-numeric: tabular-nums;
-  }
-  .scene > .when:first-child { margin-top: 0; }
-  .scene > .ph + h3 { margin-top: var(--gap-photo); }
-  .scene > h3:first-child { margin-top: 0; }
-  .scene h3 {
-    margin-top: 4px;
-    font: 400 19px/1.5 var(--serif);
-    text-wrap: balance;
   }
   .scene .text { margin-top: 12px; text-wrap: balance; }
   .scene .text + .text { margin-top: 10px; }
@@ -260,24 +266,21 @@ const family = [C.groom, C.bride];
     font: 400 16px/2 var(--serif);
     text-wrap: balance;
   }
-  .footer {
-    padding: 56px var(--side) 0;
-    text-align: center;
-    font-size: 13px;
-    color: var(--sub);
-  }
-  .share { padding: 40px var(--side) calc(56px + env(safe-area-inset-bottom)); }
+  .share { padding: 64px var(--side) calc(56px + env(safe-area-inset-bottom)); }
+  /* 맺음 문장이 있으면 서명·버튼을 바로 아래에 붙인다(편지 끝처럼) */
+  .closing + .share { padding-top: 12px; }
+  .share-names { margin-bottom: 24px; text-align: center; font-size: 16px; color: var(--sub); }
   .btn-copy {
     display: flex; align-items: center; justify-content: center; gap: 6px;
-    width: 100%; min-height: 48px;
+    width: 100%; min-height: 56px;
     border: 1px solid var(--line); border-radius: var(--r-button);
-    background: var(--paper);
-    font-size: 14px;
+    background: transparent;
+    font-size: 16px;
     cursor: pointer;
   }
   .btn-copy:hover { background: #faf9f8; }
   .btn-copy:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .btn-copy svg { width: 16px; height: 16px; color: var(--sub); }
+  .btn-copy svg { width: 16px; height: 16px; }
   .copy-status { min-height: 20px; margin-top: 12px; text-align: center; font-size: 13px; color: var(--sub); }
   .copy-fallback { margin-top: 8px; }
   .copy-fallback input {
@@ -334,17 +337,16 @@ const family = [C.groom, C.bride];
     body { background: #fff; }
     .share, .more, .viewer { display: none !important; }
     .ph, .scene { break-inside: avoid; }
-    .cover-photo { height: 560px; }
+    .cover-photo { width: 373px; margin: 0 auto; }
   }
 </style>
 </head>
 <body>
 <main class="sheet">
   <header>
-    <figure class={`ph cover-photo${C.coverTextInImage ? ' full' : ''}`} id="cover-photo"><img src={full(C.cover)} alt={C.coverTextInImage ? `${coupleAlt}. ${plain(C.coverLine)}` : coupleAlt} decoding="async"></figure>
-    <div class={`cover-text${C.coverTextInImage ? ' sr-only' : ''}`}>
+    <figure class="ph cover-photo" id="cover-photo"><img src={full(C.cover)} alt={coupleAlt} decoding="async"></figure>
+    <div class="cover-text">
       <h1 class="cover-names"><Fragment set:html={rich(C.groom.name)} /><span class="and">·</span><Fragment set:html={rich(C.bride.name)} /></h1>
-      <p class="cover-line" id="cover-line" set:html={rich(C.coverLine)}></p>
     </div>
   </header>
 
@@ -366,20 +368,30 @@ const family = [C.groom, C.bride];
     <h2 class="block-title" id="story-title">두 사람의 이야기</h2>
     <div>
       {list(C.story).map((s) => {
-        const pics = list(s.photos);
+        // 사진은 '이름' 또는 { name, label, y } — y 는 정사각형으로 자를 때 세로 위치(%)
+        const pics = list(s.photos).map((p) => (typeof p === 'string' ? { name: p, y: 30 } : { y: 30, ...p }));
         return (
           <article class="scene">
-            {pics.length >= 3 ? (
+            {pics.length >= 4 ? (
+              <div class="polaroids">
+                {pics.slice(0, 4).map((p) => (
+                  <figure class="polaroid">
+                    <div class="ph"><img src={thumb(p.name)} data-fallback={full(p.name)} alt="" loading="lazy" decoding="async" style={`object-position: 50% ${p.y}%`}></div>
+                    {p.label && <img class="label" src={`${base}images/label-${p.label}.svg`} alt={p.label}>}
+                  </figure>
+                ))}
+              </div>
+            ) : pics.length === 3 ? (
               <div class="three">
-                {pics.slice(0, 3).map((n) => (
-                  <figure class="ph framed"><img src={thumb(n)} data-fallback={full(n)} alt="" loading="lazy" decoding="async"></figure>
+                {pics.map((p) => (
+                  <figure class="ph framed"><img src={thumb(p.name)} data-fallback={full(p.name)} alt="" loading="lazy" decoding="async"></figure>
                 ))}
               </div>
             ) : pics.length ? (
-              <figure class="ph framed one"><img src={full(pics[0])} alt="" loading="lazy" decoding="async"></figure>
+              <figure class="ph framed one"><img src={full(pics[0].name)} alt="" loading="lazy" decoding="async"></figure>
             ) : null}
-            {s.when && <p class="when" set:html={rich(s.when)}></p>}
             <h3 set:html={rich(s.title)}></h3>
+            {s.when && <p class="when" set:html={rich(s.when)}></p>}
             {paras(s.text).map((h) => <p class="text" set:html={h}></p>)}
           </article>
         );
@@ -408,11 +420,10 @@ const family = [C.groom, C.bride];
   {closing.length > 0 && (
     <section class="closing" aria-label="맺음말">{closing.map((h) => <p set:html={h}></p>)}</section>
   )}
-  <footer class="footer">{C.ending?.sign ? plain(C.ending.sign) : `${groomName} · ${brideName}`}</footer>
-
   <div class="share">
+    <p class="share-names">{C.ending?.sign ? plain(C.ending.sign) : `${groomName} · ${brideName}`}</p>
     <button type="button" class="btn-copy" id="copy">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10.5a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+      <svg viewBox="0 0 16 16" fill="#333" aria-hidden="true"><path d="M3.44267 6.50962C3.70303 6.24946 4.12509 6.24933 4.38537 6.50962C4.64561 6.7699 4.64551 7.19197 4.38537 7.4523L3.36259 8.4751C2.81007 9.02784 2.49996 9.77757 2.49996 10.5591C2.50001 11.3406 2.80999 12.0904 3.36259 12.6431C3.91532 13.1958 4.66555 13.5063 5.44723 13.5064C6.2288 13.5063 6.97849 13.1957 7.53123 12.6431L8.55403 11.621C8.81436 11.3608 9.23643 11.3606 9.49669 11.621C9.75669 11.8812 9.75676 12.3034 9.49669 12.5636L8.47389 13.5864C7.67123 14.389 6.5823 14.8396 5.44723 14.8397C4.31193 14.8396 3.22266 14.3886 2.41988 13.5858C1.61723 12.783 1.16668 11.6943 1.16663 10.5591C1.16663 9.42384 1.61716 8.33457 2.41988 7.53177L3.44267 6.50962Z"/><path d="M9.57615 5.48719C9.83648 5.22697 10.2585 5.22688 10.5188 5.48719C10.7791 5.74749 10.779 6.16956 10.5188 6.42989L6.42963 10.5191C6.16929 10.7793 5.74723 10.7793 5.48693 10.5191C5.22663 10.2588 5.22675 9.83674 5.48693 9.57641L9.57615 5.48719Z"/><path d="M10.5586 1.16699C11.6937 1.1671 12.7826 1.61763 13.5852 2.42025C14.388 3.22302 14.8391 4.31231 14.8392 5.44759C14.8391 6.58277 14.3879 7.67153 13.5852 8.47426L12.5631 9.49706C12.3029 9.75726 11.8808 9.75712 11.6204 9.49706C11.3601 9.23672 11.3601 8.81473 11.6204 8.55439L12.6426 7.53159C13.1951 6.97886 13.5058 6.22915 13.5058 5.44759C13.5058 4.66593 13.1953 3.91568 12.6426 3.36296C12.0899 2.81038 11.34 2.50043 10.5586 2.50033C9.77698 2.50033 9.02664 2.81035 8.47391 3.36296L7.45178 4.38574C7.19151 4.64603 6.76944 4.64599 6.50909 4.38574C6.24875 4.12541 6.24877 3.70339 6.50909 3.44303L7.53124 2.42025C8.33398 1.61759 9.42338 1.16699 10.5586 1.16699Z"/></svg>
       <span>이 페이지 링크 복사</span>
     </button>
     <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
