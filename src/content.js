@@ -67,7 +67,7 @@ export default {
   galleryLead: '2026년 4월, 함께 떠난 이탈리아에서\n시작을 기념하는 결혼 사진을 남겼어요.\n\n로마와 피렌체, 토스카나에서 찍은 사진을\n여기에 펼쳐 둘게요.',
   gallery: [
     'rome-01', 'rome-03', 'rome-06', 'rome-09', 'rome-11', 'rome-12', 'rome-13',
-    'florence-02', 'florence-03', 'florence-05', 'florence-07', 'florence-09', 'florence-10', 'florence-14', 'florence-15', 'florence-16', 'florence-24', 'florence-silhouette',
+    'florence-02', 'florence-03', 'florence-05', 'florence-07', 'florence-09', 'florence-10', 'florence-14', 'florence-15', 'florence-16', 'florence-24', 'florence-0091', 'florence-9369', 'florence-9691', 'florence-silhouette',
     'tuscany-c2-09504', 'tuscany-7m406411', 'tuscany-7m406430'
   ],
   galleryFirst: 12,
