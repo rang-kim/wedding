@@ -1,0 +1,581 @@
+---
+// 글과 사진은 src/content.js 에서 고칩니다. 이 파일은 화면 틀입니다.
+import C from '../content.js';
+
+const isDev = import.meta.env.DEV;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const file = (n) => (/\.[a-z0-9]+$/i.test(n) ? n : `${n}.jpg`);
+const full = (n) => `${base}images/${file(n)}`;
+const thumb = (n) => `${base}images/thumb/${file(n)}`;
+const list = (v) => (Array.isArray(v) ? v : []);
+
+const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// [[ ]] 는 채울 곳: 미리보기에서는 노란색, 실제 사이트에서는 빠진다. \n 은 줄바꿈.
+const rich = (s) =>
+  esc(s)
+    .replace(/\[\[([\s\S]+?)\]\]/g, isDev ? '<mark class="fill">$1</mark>' : '')
+    .replace(/\n/g, '<br>')
+    .replace(/^(?:\s|<br>)+|(?:\s|<br>)+$/g, '');
+// \n\n 은 문단 나누기. 비어 버린 문단은 뺀다.
+const paras = (s) =>
+  String(s ?? '')
+    .split(/\n\s*\n/)
+    .map(rich)
+    .filter((h) => h.trim() !== '');
+const plain = (s) => String(s ?? '').replace(/\[\[|\]\]/g, '');
+
+const groomName = plain(C.groom.name);
+const brideName = plain(C.bride.name);
+const title = `${groomName} · ${brideName} 결혼 소식`;
+const description = `${plain(C.coverLine)}.`;
+const site = Astro.site ?? new URL('http://localhost:4321');
+const pageUrl = new URL(base, site).href;
+const ogImage = new URL(`${base}images/og.jpg`, site).href;
+const coupleAlt = `${groomName}, ${brideName} 두 사람의 사진`;
+
+const gallery = list(C.gallery);
+const first = Number.isInteger(C.galleryFirst) ? C.galleryFirst : 12;
+const rest = gallery.length - first;
+const closing = list(C.ending?.lines).map(rich).filter((h) => h !== '');
+const family = [C.groom, C.bride];
+---
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta property="og:type" content="website">
+<meta property="og:url" content={pageUrl}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:image" content={ogImage}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta name="twitter:card" content="summary_large_image">
+<!-- 검색엔진(구글·네이버)에 이 페이지가 뜨지 않게 한다 -->
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href={full(C.cover)} fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style is:global>
+  /* 색 — ink 글자 · sub 보조 글자 · line 선 · page 바깥 바탕 · tint 사진 자리 · focus 키보드 초점 · fill 채울 곳 */
+  :root {
+    --ink: #1f1f1e;
+    --sub: #6c6864;
+    --line: #dedad5;
+    --page: #f2f1ef;
+    --paper: #ffffff;
+    --tint: #ecebe8;
+    --focus: #3d5847;
+    --fill: #fff0b3;
+
+    --serif: 'Gowun Batang', 'AppleMyungjo', 'Nanum Myeongjo', serif;
+    --sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+
+    /* 여백 — 좌우 28 · 묶음 사이 96 · 제목→내용 40 · 장면 사이 56 · 사진→글 20 */
+    --side: 28px;
+    --gap-section: 96px;
+    --gap-title: 40px;
+    --gap-scene: 56px;
+    --gap-photo: 20px;
+
+    /* 반경 — 사진 4 · 버튼 12 */
+    --r-photo: 4px;
+    --r-button: 12px;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 400 15px/1.75 var(--sans);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p, figure { margin: 0; }
+  img { display: block; }
+  button { font: inherit; color: inherit; }
+
+  .sheet {
+    max-width: 480px;
+    min-height: 100svh;
+    margin: 0 auto;
+    background: var(--paper);
+    overflow: hidden;
+  }
+
+  mark.fill { background: var(--fill); color: inherit; padding: 0 2px; border-radius: 2px; }
+
+
+  /* 사진 자리: 불러오는 동안 회색, 실패하면 안내 글 */
+  .ph { position: relative; overflow: hidden; background: var(--tint); }
+  .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .ph.broken img { visibility: hidden; }
+  .ph.broken::before {
+    content: '사진을 불러오지 못했습니다';
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    padding: 8px;
+    text-align: center;
+    font-size: 13px; color: var(--sub);
+  }
+  .ph.framed { border-radius: var(--r-photo); }
+  .ph.framed::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06);
+    pointer-events: none;
+  }
+
+  /* 표지 */
+  .cover-photo { height: min(80svh, 680px); }
+  .cover-photo img { object-position: 50% 65%; }
+  .cover-text { padding: 40px var(--side) 0; text-align: center; }
+  .cover-names {
+    font: 400 28px/1.4 var(--serif);
+    letter-spacing: .02em;
+  }
+  .cover-names .and { color: var(--sub); margin: 0 .3em; }
+  .cover-line {
+    margin-top: 12px;
+    font-size: 15px;
+    color: var(--sub);
+    text-wrap: balance;
+  }
+
+  /* 인사말 */
+  .greeting {
+    padding: 72px var(--side) 0;
+    text-align: center;
+    font: 400 16px/2 var(--serif);
+    text-wrap: balance;
+  }
+  .greeting p + p { margin-top: 20px; }
+
+  /* 두 사람: 부모님 성함 | 의 아들·딸 | 이름 — 세 칸을 줄마다 같은 자리에 맞춘다 */
+  .family {
+    padding: 48px var(--side) 0;
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+    align-items: baseline;
+    column-gap: 10px;
+    row-gap: 8px;
+    font-size: 15px;
+  }
+  .family p { display: contents; }
+  .family .parents { text-align: right; white-space: nowrap; }
+  /* 「의 아들」「의 딸」을 같은 폭으로 벌려 세 칸이 줄마다 딱 맞게 */
+  .family .rel { color: var(--sub); font-size: 13px; white-space: nowrap; text-align: justify; text-align-last: justify; }
+  .family .given { text-align: left; font: 400 18px/1.6 var(--serif); }
+
+  /* 묶음 제목 */
+  .block { padding-top: var(--gap-section); }
+  .block-title {
+    margin-bottom: var(--gap-title);
+    text-align: center;
+    font: 400 22px/1.4 var(--serif);
+  }
+
+  .block-lead {
+    margin: -20px 0 var(--gap-title);
+    padding: 0 var(--side);
+    text-align: center;
+    font: 400 16px/2 var(--serif);
+    text-wrap: balance;
+  }
+  .block-lead p + p { margin-top: 12px; }
+
+  /* 이야기 */
+  .scene { padding: 0 var(--side); text-align: center; }
+  .scene + .scene { margin-top: var(--gap-scene); }
+  .scene .one { aspect-ratio: 4 / 5; }
+  .scene .one img { object-position: 50% 25%; }
+  .scene .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .scene .three .ph { aspect-ratio: 3 / 4; }
+  .scene .when {
+    margin-top: var(--gap-photo);
+    font-size: 13px;
+    color: var(--sub);
+    letter-spacing: .03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .scene > .when:first-child { margin-top: 0; }
+  .scene > .ph + h3 { margin-top: var(--gap-photo); }
+  .scene > h3:first-child { margin-top: 0; }
+  .scene h3 {
+    margin-top: 4px;
+    font: 400 19px/1.5 var(--serif);
+    text-wrap: balance;
+  }
+  .scene .text { margin-top: 12px; text-wrap: balance; }
+  .scene .text + .text { margin-top: 10px; }
+
+  /* 사진첩 */
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .tile {
+    display: block; padding: 0; border: 0;
+    aspect-ratio: 3 / 4;
+    cursor: zoom-in;
+  }
+  .tile img { object-position: 50% 30%; }
+  .tile:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .tile[hidden] { display: none; }
+  .more {
+    display: block;
+    width: calc(100% - var(--side) * 2);
+    min-height: 48px;
+    margin: 24px var(--side) 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-button);
+    background: var(--paper);
+    cursor: pointer;
+  }
+  .more[hidden] { display: none; }
+  .more:hover { background: #faf9f8; }
+  .more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* 맺음 */
+  .ending-photo { margin-top: var(--gap-section); height: min(72svh, 600px); }
+  .ending-photo img { object-position: 50% 60%; }
+  .closing {
+    padding: 48px var(--side) 0;
+    text-align: center;
+    font: 400 16px/2 var(--serif);
+    text-wrap: balance;
+  }
+  .footer {
+    padding: 56px var(--side) 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--sub);
+  }
+  .share { padding: 40px var(--side) calc(56px + env(safe-area-inset-bottom)); }
+  .btn-copy {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-height: 48px;
+    border: 1px solid var(--line); border-radius: var(--r-button);
+    background: var(--paper);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-copy:hover { background: #faf9f8; }
+  .btn-copy:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .btn-copy svg { width: 16px; height: 16px; color: var(--sub); }
+  .copy-status { min-height: 20px; margin-top: 12px; text-align: center; font-size: 13px; color: var(--sub); }
+  .copy-fallback { margin-top: 8px; }
+  .copy-fallback input {
+    width: 100%; min-height: 44px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: var(--r-button);
+    font: inherit; font-size: 14px; color: var(--ink); background: var(--paper);
+  }
+
+  /* 크게 보기 */
+  .viewer {
+    position: fixed; inset: 0;
+    width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: #0e0e0e;
+    color: #fff;
+    overscroll-behavior: contain;
+  }
+  .viewer:not([open]) { display: none; }
+  .viewer::backdrop { background: transparent; }
+  .viewer[open] { display: grid; grid-template-rows: 56px minmax(0, 1fr) 56px; }
+  .viewer-top { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 0 20px; }
+  .viewer-count { font-size: 14px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .8); }
+  .viewer-stage {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    min-height: 0;
+    touch-action: pan-y pinch-zoom;
+  }
+  .viewer-stage img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+  .icon-btn {
+    display: grid; place-items: center;
+    width: 44px; height: 44px; padding: 0;
+    border: 0; border-radius: 50%;
+    background: transparent; color: #fff;
+    cursor: pointer;
+  }
+  .icon-btn svg { width: 24px; height: 24px; }
+  .icon-btn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+  .viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0, 0, 0, .35); }
+  .viewer-nav:hover { background: rgba(0, 0, 0, .55); }
+  .viewer-nav[disabled] { opacity: .3; cursor: default; }
+  .viewer-prev { left: 8px; }
+  .viewer-next { right: 8px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .viewer[open] { animation: viewer-in .16s ease-out; }
+    @keyframes viewer-in { from { opacity: 0; } to { opacity: 1; } }
+  }
+
+  /* 인쇄·PDF 저장 */
+  @media print {
+    body { background: #fff; }
+    .share, .more, .viewer { display: none !important; }
+    .ph, .scene { break-inside: avoid; }
+    .cover-photo { height: 560px; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <figure class="ph cover-photo" id="cover-photo"><img src={full(C.cover)} alt={coupleAlt} decoding="async"></figure>
+    <div class="cover-text">
+      <h1 class="cover-names"><Fragment set:html={rich(C.groom.name)} /><span class="and">·</span><Fragment set:html={rich(C.bride.name)} /></h1>
+      <p class="cover-line" id="cover-line" set:html={rich(C.coverLine)}></p>
+    </div>
+  </header>
+
+  <section class="greeting" aria-label="인사말">
+    {list(C.greeting).map(rich).filter((h) => h !== '').map((h) => <p set:html={h}></p>)}
+  </section>
+
+  <section class="family" aria-label="두 사람">
+    {family.map((p) => (
+      <p>
+        <span class="parents" set:html={`${rich(p.father)} · ${rich(p.mother)}`}></span>
+        <span class="rel">의 {p.relation}</span>
+        <span class="given" set:html={rich(p.given)}></span>
+      </p>
+    ))}
+  </section>
+
+  <section class="block" aria-labelledby="story-title">
+    <h2 class="block-title" id="story-title">두 사람의 이야기</h2>
+    <div>
+      {list(C.story).map((s) => {
+        const pics = list(s.photos);
+        return (
+          <article class="scene">
+            {pics.length >= 3 ? (
+              <div class="three">
+                {pics.slice(0, 3).map((n) => (
+                  <figure class="ph framed"><img src={thumb(n)} data-fallback={full(n)} alt="" loading="lazy" decoding="async"></figure>
+                ))}
+              </div>
+            ) : pics.length ? (
+              <figure class="ph framed one"><img src={full(pics[0])} alt="" loading="lazy" decoding="async"></figure>
+            ) : null}
+            {s.when && <p class="when" set:html={rich(s.when)}></p>}
+            <h3 set:html={rich(s.title)}></h3>
+            {paras(s.text).map((h) => <p class="text" set:html={h}></p>)}
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="gallery-title">
+    <h2 class="block-title" id="gallery-title" set:html={rich(C.galleryTitle || '사진')}></h2>
+    {C.galleryLead && (
+      <div class="block-lead">{paras(C.galleryLead).map((h) => <p set:html={h}></p>)}</div>
+    )}
+    <div class="gallery" id="gallery">
+      {gallery.map((n, i) => (
+        <button type="button" class="tile ph" data-index={i} data-full={full(n)} aria-label={`사진 ${i + 1} 크게 보기`} hidden={i >= first}>
+          <img src={thumb(n)} data-fallback={full(n)} alt="" loading="lazy" decoding="async">
+        </button>
+      ))}
+    </div>
+    {rest > 0 && <button type="button" class="more" id="more" data-first={first}>사진 {rest}장 더 보기</button>}
+  </section>
+
+  {C.ending?.photo && (
+    <figure class="ph ending-photo" id="ending-photo"><img src={full(C.ending.photo)} alt="" loading="lazy" decoding="async"></figure>
+  )}
+  {closing.length > 0 && (
+    <section class="closing" aria-label="맺음말">{closing.map((h) => <p set:html={h}></p>)}</section>
+  )}
+  <footer class="footer">{groomName} · {brideName}</footer>
+
+  <div class="share">
+    <button type="button" class="btn-copy" id="copy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10.5a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>
+      <span>이 페이지 링크 복사</span>
+    </button>
+    <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+    <div class="copy-fallback" id="copy-fallback" hidden>
+      <input type="text" id="copy-url" readonly aria-label="이 페이지 주소">
+    </div>
+  </div>
+</main>
+
+<dialog class="viewer" id="viewer" aria-label="사진 크게 보기">
+  <div class="viewer-top">
+    <span class="viewer-count" id="viewer-count"></span>
+    <button type="button" class="icon-btn" id="viewer-close" aria-label="닫기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="viewer-stage" id="viewer-stage">
+    <img id="viewer-img" alt="">
+    <button type="button" class="icon-btn viewer-nav viewer-prev" id="viewer-prev" aria-label="이전 사진">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" class="icon-btn viewer-nav viewer-next" id="viewer-next" aria-label="다음 사진">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+  <div></div>
+</dialog>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // 사진을 못 불러오면: 작은 사진은 큰 사진으로 다시, 그래도 안 되면 안내 글
+  document.querySelectorAll('.ph img').forEach((img) => {
+    const onError = () => {
+      const fb = img.dataset.fallback;
+      if (fb && !img.dataset.retried) { img.dataset.retried = '1'; img.src = fb; return; }
+      img.parentElement?.classList.add('broken');
+    };
+    img.addEventListener('error', onError);
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) onError();
+  });
+
+  // 인쇄·PDF로 저장할 때는 아직 안 불러온 사진도 불러온다
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; });
+  });
+
+  // 사진 더 보기
+  const tiles = Array.from(document.querySelectorAll('.tile'));
+  const more = $('more');
+  if (more) {
+    more.addEventListener('click', () => {
+      const first = Number(more.dataset.first);
+      tiles.forEach((t) => { t.hidden = false; });
+      more.hidden = true;
+      tiles[first]?.focus({ preventScroll: true });
+    });
+  }
+
+  // 링크 복사
+  const status = $('copy-status');
+  const fallback = $('copy-fallback');
+  const urlBox = $('copy-url');
+  let statusTimer;
+  const legacyCopy = (text) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  };
+  $('copy').addEventListener('click', async () => {
+    const url = location.href.split('#')[0];
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(url); ok = true; }
+    } catch { ok = false; }
+    if (!ok) ok = legacyCopy(url);
+    clearTimeout(statusTimer);
+    if (ok) {
+      fallback.hidden = true;
+      status.textContent = '링크를 복사했습니다. 카카오톡 대화창에 붙여 넣어 주세요.';
+      statusTimer = setTimeout(() => { status.textContent = ''; }, 4000);
+    } else {
+      status.textContent = '복사가 되지 않았습니다. 아래 주소를 길게 눌러 복사해 주세요.';
+      urlBox.value = url;
+      fallback.hidden = false;
+      urlBox.focus();
+      urlBox.select();
+    }
+  });
+
+  // 크게 보기
+  const viewer = $('viewer');
+  const vImg = $('viewer-img');
+  const vCount = $('viewer-count');
+  const vPrev = $('viewer-prev');
+  const vNext = $('viewer-next');
+  const stage = $('viewer-stage');
+  const srcs = tiles.map((t) => t.dataset.full);
+  const total = srcs.length;
+  let current = 0;
+  let opener = null;
+  let closedByBack = false;
+
+  const show = (i) => {
+    current = Math.max(0, Math.min(total - 1, i));
+    vImg.src = srcs[current];
+    vImg.alt = `사진 ${current + 1}`;
+    vCount.textContent = `${current + 1} / ${total}`;
+    vPrev.disabled = current === 0;
+    vNext.disabled = current === total - 1;
+    [current - 1, current + 1].forEach((j) => {
+      if (j >= 0 && j < total) { const p = new Image(); p.src = srcs[j]; }
+    });
+  };
+  const openViewer = (i) => {
+    opener = document.activeElement;
+    show(i);
+    if (typeof viewer.showModal === 'function') viewer.showModal();
+    else viewer.setAttribute('open', '');
+    document.documentElement.style.overflow = 'hidden';
+    // 휴대폰 뒤로가기를 누르면 페이지가 아니라 사진만 닫히게
+    try { history.pushState({ viewer: true }, ''); } catch { /* 무시 */ }
+  };
+  const closeViewer = () => {
+    if (typeof viewer.close === 'function' && viewer.open) viewer.close();
+    else if (viewer.hasAttribute('open')) { viewer.removeAttribute('open'); viewer.dispatchEvent(new Event('close')); }
+  };
+  tiles.forEach((t) => t.addEventListener('click', () => openViewer(Number(t.dataset.index))));
+  viewer.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+    if (!closedByBack && history.state && history.state.viewer) history.back();
+    closedByBack = false;
+    opener?.focus({ preventScroll: true });
+  });
+  window.addEventListener('popstate', () => {
+    if (viewer.open || viewer.hasAttribute('open')) { closedByBack = true; closeViewer(); }
+  });
+  $('viewer-close').addEventListener('click', closeViewer);
+  vPrev.addEventListener('click', () => show(current - 1));
+  vNext.addEventListener('click', () => show(current + 1));
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(current - 1);
+    if (e.key === 'ArrowRight') show(current + 1);
+  });
+  // 사진 밖 빈 곳을 누르면 닫기
+  stage.addEventListener('click', (e) => { if (e.target === stage) closeViewer(); });
+  // 옆으로 밀어 넘기기 (두 손가락 확대 중에는 넘기지 않음)
+  let startX = null;
+  let startY = null;
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { startX = null; return; }
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+  }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (startX === null || (window.visualViewport && window.visualViewport.scale > 1.01)) { startX = null; return; }
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
+    startX = null; startY = null;
+  });
+</script>
+</body>
+</html>
