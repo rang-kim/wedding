@@ -39,6 +39,8 @@ const first = Number.isInteger(C.galleryFirst) ? C.galleryFirst : 12;
 const rest = gallery.length - first;
 const closing = list(C.ending?.lines).map(rich).filter((h) => h !== '');
 const family = [C.groom, C.bride];
+// 장면 사이 구분선: 해랑님이 준 월계수 이미지(public/images/divider-laurel.png, 배경 투명)
+const DIVIDER = `<img class="story-divider" src="${base}images/divider-laurel.png" alt="" aria-hidden="true" loading="lazy" decoding="async">`;
 ---
 <!doctype html>
 <html lang="ko">
@@ -150,6 +152,7 @@ const family = [C.groom, C.bride];
     letter-spacing: .02em;
   }
   .cover-names .and { color: var(--sub); margin: 0 .3em; }
+  .cover-title { font: 400 26px/1.4 var(--serif); letter-spacing: .01em; text-wrap: balance; }
 
   /* 인사말 */
   .greeting {
@@ -197,6 +200,8 @@ const family = [C.groom, C.bride];
   /* 이야기 */
   .scene { padding: 0 var(--side); text-align: center; }
   .scene + .scene { margin-top: var(--gap-scene); }
+  .story-divider { display: block; width: 168px; height: auto; margin: var(--gap-scene) auto 0; }
+  .story-divider + .scene { margin-top: var(--gap-scene); }
   .scene .one { aspect-ratio: 4 / 5; }
   .scene .one img { object-position: 50% 25%; }
   .scene .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
@@ -346,7 +351,9 @@ const family = [C.groom, C.bride];
   <header>
     <figure class="ph cover-photo" id="cover-photo"><img src={full(C.cover)} alt={coupleAlt} decoding="async"></figure>
     <div class="cover-text">
-      <h1 class="cover-names"><Fragment set:html={rich(C.groom.name)} /><span class="and">·</span><Fragment set:html={rich(C.bride.name)} /></h1>
+      {C.coverTitle
+        ? <h1 class="cover-title" set:html={rich(C.coverTitle)}></h1>
+        : <h1 class="cover-names"><Fragment set:html={rich(C.groom.name)} /><span class="and">·</span><Fragment set:html={rich(C.bride.name)} /></h1>}
     </div>
   </header>
 
@@ -368,11 +375,12 @@ const family = [C.groom, C.bride];
     <h2 class="block-title" id="story-title">두 사람의 이야기</h2>
     <div>
       {list(C.story).map((s) => {
+        if (s && s.divider) return <Fragment set:html={DIVIDER} />;
         // 사진은 '이름' 또는 { name, label, y } — y 는 정사각형으로 자를 때 세로 위치(%)
         const pics = list(s.photos).map((p) => (typeof p === 'string' ? { name: p, y: 30 } : { y: 30, ...p }));
         return (
           <article class="scene">
-            {pics.length >= 4 ? (
+            {pics.length === 2 || pics.length >= 4 ? (
               <div class="polaroids">
                 {pics.slice(0, 4).map((p) => (
                   <figure class="polaroid">
@@ -411,7 +419,7 @@ const family = [C.groom, C.bride];
         </button>
       ))}
     </div>
-    {rest > 0 && <button type="button" class="more" id="more" data-first={first}>사진 {rest}장 더 보기</button>}
+    {rest > 0 && <button type="button" class="more" id="more" data-first={first}>더보기</button>}
   </section>
 
   {C.ending?.photo && (
