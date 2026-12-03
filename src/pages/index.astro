@@ -404,7 +404,7 @@ const family = [C.groom, C.bride];
   {closing.length > 0 && (
     <section class="closing" aria-label="맺음말">{closing.map((h) => <p set:html={h}></p>)}</section>
   )}
-  <footer class="footer">{groomName} · {brideName}</footer>
+  <footer class="footer">{C.ending?.sign ? plain(C.ending.sign) : `${groomName} · ${brideName}`}</footer>
 
   <div class="share">
     <button type="button" class="btn-copy" id="copy">

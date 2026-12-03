@@ -61,14 +61,16 @@ export default {
   galleryLead: '2026년 4월, 함께 떠난 이탈리아에서\n시작을 기념하는 결혼 사진을 남겼어요.\n\n로마와 피렌체, 토스카나에서 찍은 사진을\n여기에 펼쳐 둘게요.',
   gallery: [
     'rome-01', 'rome-03', 'rome-06', 'rome-09', 'rome-11', 'rome-12', 'rome-13',
-    'florence-02', 'florence-03', 'florence-05', 'florence-07', 'florence-09', 'florence-10', 'florence-14', 'florence-15', 'florence-16', 'florence-24',
-    'tuscany-c2-09504', 'tuscany-c2-09513', 'tuscany-7m406411', 'tuscany-7m406430'
+    'florence-02', 'florence-03', 'florence-05', 'florence-07', 'florence-09', 'florence-10', 'florence-14', 'florence-15', 'florence-16', 'florence-24', 'florence-silhouette',
+    'tuscany-c2-09504', 'tuscany-7m406411', 'tuscany-7m406430'
   ],
   galleryFirst: 12,
 
   // 맺음 — 마지막 사진 아래에 문장을 넣고 싶으면 lines 의 [ ] 안에 '문장', 형태로 적습니다.
+  // sign 은 맨 아래 보내는 사람 이름입니다.
   ending: {
     photo: 'tuscany-7m406350',
-    lines: []
+    lines: [],
+    sign: '안정민 · 김해랑 올림'
   }
 };
