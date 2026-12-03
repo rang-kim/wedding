@@ -46,7 +46,7 @@ export default {
       when: '',
       title: '맞는 게 하나 없는 우리',
       text: '정민은 집이 제일 편한 사람이에요.\n작고 귀여운 것을 보면 쉽게 지나치지 못해요.\n\n해랑은 밖에 있어야 신이 나는 사람이에요.\n낯선 곳이 궁금해서 자꾸 어디론가 떠나요.\n\n결혼반지를 맞추러 간 날에도\n정민의 눈은 화려한 반지에,\n해랑의 눈은 소박한 금가락지에 머물렀어요.\n\n취향도 생활 습관도 맞는 게 하나 없지만,\n우리는 오늘도 서로에게 조금씩 맞춰 가는 중이에요.',
-      photos: [{ name: 'rome-01', label: 'rome' }, 'rome-06', { name: 'rome-12', y: 85 }, 'florence-02']
+      photos: [{ name: 'season-spring', y: 40 }, { name: 'season-summer', y: 100 }, { name: 'season-autumn', y: 90 }, { name: 'season-winter', y: 25 }]
     },
     {
       when: '',
