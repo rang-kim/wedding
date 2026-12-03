@@ -18,8 +18,14 @@ export default {
   groom: { name: '안정민', given: '정민', father: '안봉찬', mother: '임성분', relation: '아들' },
   bride: { name: '김해랑', given: '해랑', father: '김효성', mother: '김행심', relation: '딸' },
 
-  cover: 'florence-25',
+  // 첫 화면 사진. coverTextInImage 가 true 면 사진 안에 글씨(이름·문구)가 들어 있다고 보고
+  // 사진 아래 이름·문구를 화면에서 숨깁니다(카톡 미리보기 설명에는 coverLine 이 그대로 쓰입니다).
+  cover: 'cover-v2',
+  coverTextInImage: true,
   coverLine: '서로의 가족이 되기로 했습니다',
+
+  // 카톡 공유 이미지(가로 1200 × 세로 600). 바꿀 때는 파일 이름도 새로 바꿔야 카톡이 새로 읽어 갑니다.
+  ogImage: 'og-v2',
 
   greeting: [
     '결혼 소식을 전해 드립니다.',

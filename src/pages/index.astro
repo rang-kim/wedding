@@ -31,7 +31,7 @@ const title = `${groomName} · ${brideName} 결혼 소식`;
 const description = `${plain(C.coverLine)}.`;
 const site = Astro.site ?? new URL('http://localhost:4321');
 const pageUrl = new URL(base, site).href;
-const ogImage = new URL(`${base}images/og.jpg`, site).href;
+const ogImage = new URL(`${base}images/${file(C.ogImage || 'og')}`, site).href;
 const coupleAlt = `${groomName}, ${brideName} 두 사람의 사진`;
 
 const gallery = list(C.gallery);
@@ -142,6 +142,10 @@ const family = [C.groom, C.bride];
   /* 표지 */
   .cover-photo { height: min(80svh, 680px); }
   .cover-photo img { object-position: 50% 65%; }
+  /* 글씨가 들어간 표지 사진은 자르지 않고 통째로 보여 준다 */
+  .cover-photo.full { height: auto; }
+  .cover-photo.full img { height: auto; aspect-ratio: 2 / 3; object-fit: contain; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .cover-text { padding: 40px var(--side) 0; text-align: center; }
   .cover-names {
     font: 400 28px/1.4 var(--serif);
@@ -337,8 +341,8 @@ const family = [C.groom, C.bride];
 <body>
 <main class="sheet">
   <header>
-    <figure class="ph cover-photo" id="cover-photo"><img src={full(C.cover)} alt={coupleAlt} decoding="async"></figure>
-    <div class="cover-text">
+    <figure class={`ph cover-photo${C.coverTextInImage ? ' full' : ''}`} id="cover-photo"><img src={full(C.cover)} alt={C.coverTextInImage ? `${coupleAlt}. ${plain(C.coverLine)}` : coupleAlt} decoding="async"></figure>
+    <div class={`cover-text${C.coverTextInImage ? ' sr-only' : ''}`}>
       <h1 class="cover-names"><Fragment set:html={rich(C.groom.name)} /><span class="and">·</span><Fragment set:html={rich(C.bride.name)} /></h1>
       <p class="cover-line" id="cover-line" set:html={rich(C.coverLine)}></p>
     </div>
