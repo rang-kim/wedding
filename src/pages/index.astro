@@ -533,7 +533,7 @@ const DIVIDER = `<img class="story-divider" src="${base}images/divider-laurel.pn
     clearTimeout(statusTimer);
     if (ok) {
       fallback.hidden = true;
-      status.textContent = '링크를 복사했습니다. 카카오톡 대화창에 붙여 넣어 주세요.';
+      status.textContent = '링크를 복사했습니다.';
       statusTimer = setTimeout(() => { status.textContent = ''; }, 4000);
     } else {
       status.textContent = '복사가 되지 않았습니다. 아래 주소를 길게 눌러 복사해 주세요.';
