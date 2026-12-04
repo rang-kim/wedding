@@ -15,6 +15,7 @@ const esc = (s) =>
 const rich = (s) =>
   esc(s)
     .replace(/\[\[([\s\S]+?)\]\]/g, isDev ? '<mark class="fill">$1</mark>' : '')
+    .replace(/\n?\(\(([\s\S]+?)\)\)/g, '<span class="aside">$1</span>')
     .replace(/\n/g, '<br>')
     .replace(/^(?:\s|<br>)+|(?:\s|<br>)+$/g, '');
 // \n\n 은 문단 나누기. 비어 버린 문단은 뺀다.
@@ -237,6 +238,15 @@ const DIVIDER = `<img class="story-divider" src="${base}images/divider-laurel.pn
   }
   .scene .text { margin-top: 12px; text-wrap: balance; }
   .scene .text + .text { margin-top: 10px; }
+  /* 두 사람이 각자 쓴 이야기: 이름을 작게 얹어 누구 이야기인지 바로 보이게 */
+  .voice { margin-top: 28px; }
+  .voice + .voice { margin-top: 36px; }
+  .voice-who { font: 400 15px/1.4 var(--serif); color: var(--sub); letter-spacing: .08em; }
+  .voice-who::before, .voice-who::after { content: ''; display: inline-block; width: 14px; height: 1px; margin: 0 8px; vertical-align: middle; background: var(--line); }
+  /* 문단 안은 촘촘하게, 문단 사이는 넉넉하게 — 묶음이 눈에 먼저 들어오게 */
+  .voice .text { margin-top: 12px; line-height: 1.65; }
+  .voice .text + .text { margin-top: 20px; }
+  .aside { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--sub); letter-spacing: .02em; }
 
   /* 사진첩 */
   .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
@@ -248,18 +258,17 @@ const DIVIDER = `<img class="story-divider" src="${base}images/divider-laurel.pn
   .tile img { object-position: 50% 30%; }
   .tile:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
   .tile[hidden] { display: none; }
+  /* 더보기는 사진첩에 붙은 글자 버튼 — 링크 복사 버튼과 모양을 다르게 */
   .more {
-    display: block;
-    width: calc(100% - var(--side) * 2);
-    min-height: 48px;
-    margin: 24px var(--side) 0;
-    border: 1px solid var(--line);
-    border-radius: var(--r-button);
-    background: var(--paper);
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; margin: 12px auto 0; padding: 0 16px;
+    border: 0; background: transparent;
+    color: var(--sub); font-size: 15px;
     cursor: pointer;
   }
+  .more svg { width: 16px; height: 16px; }
   .more[hidden] { display: none; }
-  .more:hover { background: #faf9f8; }
+  .more:hover { color: var(--ink); }
   .more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
   /* 맺음 */
@@ -271,7 +280,7 @@ const DIVIDER = `<img class="story-divider" src="${base}images/divider-laurel.pn
     font: 400 16px/2 var(--serif);
     text-wrap: balance;
   }
-  .share { padding: 64px var(--side) calc(56px + env(safe-area-inset-bottom)); }
+  .share { margin-top: 64px; padding: 32px var(--side) calc(20px + env(safe-area-inset-bottom)); background: var(--soft); }
   /* 맺음 문장이 있으면 서명·버튼을 바로 아래에 붙인다(편지 끝처럼) */
   .closing + .share { padding-top: 12px; }
   .share-names { margin-bottom: 24px; text-align: center; font-size: 16px; color: var(--sub); }
@@ -279,7 +288,7 @@ const DIVIDER = `<img class="story-divider" src="${base}images/divider-laurel.pn
     display: flex; align-items: center; justify-content: center; gap: 6px;
     width: 100%; min-height: 56px;
     border: 1px solid var(--line); border-radius: var(--r-button);
-    background: transparent;
+    background: var(--paper);
     font-size: 16px;
     cursor: pointer;
   }
@@ -401,6 +410,12 @@ const DIVIDER = `<img class="story-divider" src="${base}images/divider-laurel.pn
             <h3 set:html={rich(s.title)}></h3>
             {s.when && <p class="when" set:html={rich(s.when)}></p>}
             {paras(s.text).map((h) => <p class="text" set:html={h}></p>)}
+            {list(s.voices).map((v) => (
+              <div class="voice">
+                <p class="voice-who">{v.who}</p>
+                {paras(v.text).map((h) => <p class="text" set:html={h}></p>)}
+              </div>
+            ))}
           </article>
         );
       })}
@@ -419,7 +434,7 @@ const DIVIDER = `<img class="story-divider" src="${base}images/divider-laurel.pn
         </button>
       ))}
     </div>
-    {rest > 0 && <button type="button" class="more" id="more" data-first={first}>더보기</button>}
+    {rest > 0 && <button type="button" class="more" id="more" data-first={first}><span>더보기</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>}
   </section>
 
   {C.ending?.photo && (
@@ -429,7 +444,7 @@ const DIVIDER = `<img class="story-divider" src="${base}images/divider-laurel.pn
     <section class="closing" aria-label="맺음말">{closing.map((h) => <p set:html={h}></p>)}</section>
   )}
   <div class="share">
-    <p class="share-names">{C.ending?.sign ? plain(C.ending.sign) : `${groomName} · ${brideName}`}</p>
+    {C.ending?.sign && <p class="share-names">{plain(C.ending.sign)}</p>}
     <button type="button" class="btn-copy" id="copy">
       <svg viewBox="0 0 16 16" fill="#333" aria-hidden="true"><path d="M3.44267 6.50962C3.70303 6.24946 4.12509 6.24933 4.38537 6.50962C4.64561 6.7699 4.64551 7.19197 4.38537 7.4523L3.36259 8.4751C2.81007 9.02784 2.49996 9.77757 2.49996 10.5591C2.50001 11.3406 2.80999 12.0904 3.36259 12.6431C3.91532 13.1958 4.66555 13.5063 5.44723 13.5064C6.2288 13.5063 6.97849 13.1957 7.53123 12.6431L8.55403 11.621C8.81436 11.3608 9.23643 11.3606 9.49669 11.621C9.75669 11.8812 9.75676 12.3034 9.49669 12.5636L8.47389 13.5864C7.67123 14.389 6.5823 14.8396 5.44723 14.8397C4.31193 14.8396 3.22266 14.3886 2.41988 13.5858C1.61723 12.783 1.16668 11.6943 1.16663 10.5591C1.16663 9.42384 1.61716 8.33457 2.41988 7.53177L3.44267 6.50962Z"/><path d="M9.57615 5.48719C9.83648 5.22697 10.2585 5.22688 10.5188 5.48719C10.7791 5.74749 10.779 6.16956 10.5188 6.42989L6.42963 10.5191C6.16929 10.7793 5.74723 10.7793 5.48693 10.5191C5.22663 10.2588 5.22675 9.83674 5.48693 9.57641L9.57615 5.48719Z"/><path d="M10.5586 1.16699C11.6937 1.1671 12.7826 1.61763 13.5852 2.42025C14.388 3.22302 14.8391 4.31231 14.8392 5.44759C14.8391 6.58277 14.3879 7.67153 13.5852 8.47426L12.5631 9.49706C12.3029 9.75726 11.8808 9.75712 11.6204 9.49706C11.3601 9.23672 11.3601 8.81473 11.6204 8.55439L12.6426 7.53159C13.1951 6.97886 13.5058 6.22915 13.5058 5.44759C13.5058 4.66593 13.1953 3.91568 12.6426 3.36296C12.0899 2.81038 11.34 2.50043 10.5586 2.50033C9.77698 2.50033 9.02664 2.81035 8.47391 3.36296L7.45178 4.38574C7.19151 4.64603 6.76944 4.64599 6.50909 4.38574C6.24875 4.12541 6.24877 3.70339 6.50909 3.44303L7.53124 2.42025C8.33398 1.61759 9.42338 1.16699 10.5586 1.16699Z"/></svg>
       <span>이 페이지 링크 복사</span>
